@@ -72,8 +72,11 @@ class App(ctk.CTk):
     def _setup_logging(self, db_path):
         folder = Path(db_path).parent if db_path else Path(default_db_path()).parent
         self.log_path = folder / "surfacecoat.log"
-        logging.basicConfig(filename=self.log_path, level=logging.INFO,
-                            format="%(asctime)s %(levelname)s %(message)s")
+        # delay=True: the log file is only created when something is written to it.
+        handler = logging.FileHandler(self.log_path, delay=True, encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+        log.addHandler(handler)
+        log.setLevel(logging.INFO)
 
     def report_callback_exception(self, exc, value, tb):
         """Any unexpected error in a button or callback: log it, tell the user, keep running."""
