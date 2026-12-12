@@ -2,6 +2,9 @@
 *.jpeg
 *.jpg
 
+# Course brief (kept local)
+MATLAB and Python CEP and OEL.pdf
+
 # Python
 __pycache__/
 *.pyc
