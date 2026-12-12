@@ -63,5 +63,10 @@ class Analyzer(ABC):
         """Human-readable lines describing the last result (for the report)."""
 
     def _store(self, result):
+        """Keep the result, after checking no value overflowed to inf/NaN."""
+        for key, value in result.items():
+            if isinstance(value, float) and (math.isinf(value) or math.isnan(value)):
+                raise InputError("The inputs are too large or too small to give a valid "
+                                 f"result ({key.replace('_', ' ')}). Check the magnitudes.")
         self._result = result
         return result

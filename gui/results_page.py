@@ -1,5 +1,5 @@
 """
-Results page: optimization settings, ranking, recommendation, comparison
+Results page: optimization settings, recommendation, ranking, comparison
 charts and PDF report export.
 """
 
@@ -9,45 +9,49 @@ from tkinter import filedialog
 import customtkinter as ctk
 
 from core.base import InputError
-from core.optimization import APPLICATION_WEIGHTS, CRITERIA, REFERENCE_DISTANCE_M, \
-    REFERENCE_LOAD_N, OptimizationEngine
+from core.optimization import (APPLICATION_WEIGHTS, CRITERIA, REFERENCE_DISTANCE_M,
+                               REFERENCE_LOAD_N, OptimizationEngine)
 from core.thickness import ThicknessAnalyzer
+from gui import graphics
 from gui import theme as t
 from gui.dashboard import Page
-from gui.widgets import (Card, ChartView, FormRow, StatusLabel, Table, fmt, label,
-                         page_header, primary_button, secondary_button, segmented)
+from gui.widgets import (Card, ChartView, CoatingTile, FormRow, StatusLabel, Table, eyebrow,
+                         fmt, label, page_header, primary_button, secondary_button, segmented)
 from reports.report_generator import ReportGenerator
 from visualization import charts
 
 CHARTS = ("Scores", "Hardness", "Corrosion", "Wear", "Thickness vs cost")
-CRITERION_LABELS = {"corrosion": "Corrosion resistance", "wear": "Wear resistance",
-                    "cost": "Cost"}
+CRITERION_LABELS = {"corrosion": "Corrosion resistance", "wear": "Wear resistance", "cost": "Cost"}
 
 
 class ResultsPage(Page):
     def __init__(self, master, app):
         super().__init__(master, app)
         self._weights_for = None
-        self.header = page_header(self, "Results & Report", "")
+        self.header = page_header(self, "03", "Results & Report")
         self.header.grid(row=0, column=0, sticky="ew", padx=t.XL, pady=(t.XL, t.L))
 
         # --- settings ---------------------------------------------------------
-        settings = Card(self, "Optimization settings",
-                        "Weights start from the Application choice; drag to change them. "
-                        "Cost is compared at the same area and thickness for every coating.")
+        settings = Card(self, "Optimization settings", code="R1",
+                        subtitle="Weights start from the Application choice; drag to change them. "
+                                 "Cost is compared at the same area and thickness for every coating.")
         settings.grid(row=1, column=0, sticky="ew", padx=t.XL)
         b = settings.body
         b.grid_columnconfigure(3, weight=0)
         self.sliders, self.slider_values = {}, {}
         for i, name in enumerate(CRITERIA):
             b.grid_columnconfigure(i, weight=1, uniform="w")
-            label(b, CRITERION_LABELS[name], secondary=True, font=t.caption()).grid(
-                row=0, column=i, sticky="w")
-            value = label(b, "", font=t.headline())
+            swatch = ctk.CTkFrame(b, fg_color="transparent")
+            swatch.grid(row=0, column=i, sticky="w")
+            ctk.CTkFrame(swatch, width=10, height=10, corner_radius=2,
+                         fg_color=(t.CHART["light"]["criteria"][i], t.CHART["dark"]["criteria"][i])
+                         ).pack(side="left", padx=(0, t.XS))
+            eyebrow(swatch, CRITERION_LABELS[name]).pack(side="left")
+            value = ctk.CTkLabel(b, text="", font=t.mono(22, bold=True), text_color=t.TEXT, anchor="w")
             value.grid(row=1, column=i, sticky="w")
             slider = ctk.CTkSlider(b, from_=0, to=100, number_of_steps=20, width=220,
                                    progress_color=t.ACCENT, button_color=t.ACCENT,
-                                   button_hover_color=t.ACCENT_HOVER, fg_color=t.FIELD,
+                                   button_hover_color=t.ACCENT_HOVER, fg_color=t.FIELD_BORDER,
                                    command=lambda _v, n=name: self._update_slider_label(n))
             slider.grid(row=2, column=i, sticky="w", pady=(t.XS, t.S))
             self.sliders[name], self.slider_values[name] = slider, value
@@ -73,48 +77,52 @@ class ResultsPage(Page):
         self.settings_status.grid(row=6, column=0, columnspan=3, sticky="w", pady=(t.XS, 0))
 
         # --- recommendation ---------------------------------------------------
-        self.best_card = Card(self, "Recommendation")
-        self.best_card.grid(row=2, column=0, sticky="ew", padx=t.XL, pady=(t.M, 0))
-        self.best_name = label(self.best_card.body, "-", font=t.large_title())
-        self.best_name.grid(row=0, column=0, columnspan=3, sticky="w")
-        self.best_text = label(self.best_card.body, "", wraplength=980)
-        self.best_text.grid(row=1, column=0, columnspan=3, sticky="w", pady=(t.XS, 0))
-        self.excluded_text = label(self.best_card.body, "", secondary=True,
-                                   font=t.caption(), wraplength=980)
-        self.excluded_text.grid(row=2, column=0, columnspan=3, sticky="w", pady=(t.S, 0))
+        best = Card(self, "Recommendation", code="R2")
+        best.grid(row=2, column=0, sticky="ew", padx=t.XL, pady=(t.M, 0))
+        best.body.grid_columnconfigure(1, weight=1)
+        self.best_tile = ctk.CTkFrame(best.body, fg_color="transparent")
+        self.best_tile.grid(row=0, column=0, rowspan=3, sticky="nw", padx=(0, t.L))
+        self._tile_for = None
+        eyebrow(best.body, "Best-ranked coating", accent=True).grid(row=0, column=1, sticky="w")
+        self.best_name = label(best.body, "—", font=t.large_title())
+        self.best_name.grid(row=1, column=1, sticky="w")
+        self.best_text = label(best.body, "", wraplength=760)
+        self.best_text.grid(row=2, column=1, sticky="nw", pady=(t.XS, 0))
+        self.excluded_text = label(best.body, "", secondary=True, font=t.caption(), wraplength=960)
+        self.excluded_text.grid(row=3, column=0, columnspan=4, sticky="w", pady=(t.M, 0))
 
-        # --- ranking table ---------------------------------------------------------
-        ranking = Card(self, "Ranking",
-                       "Scores: best coating on each criterion = 100, others in proportion. "
-                       "Data shows the least reliable value used in each row.")
+        # --- ranking table -----------------------------------------------------------
+        ranking = Card(self, "Ranking", code="R3",
+                       subtitle="Scores: best coating on each criterion = 100, others in proportion. "
+                                "Data shows the least reliable value used in each row.")
         ranking.grid(row=3, column=0, sticky="ew", padx=t.XL, pady=(t.M, 0))
         ranking.body.grid_columnconfigure(0, weight=1)
         cols = ("Rank", "Coating", "Corrosion (mm/y)", "Wear (mm³)", "Cost (Rs)",
                 "Corrosion score", "Wear score", "Cost score", "Total", "Data", "Thickness")
         self.table = Table(ranking.body, cols,
-                           {"Rank": 45, "Coating": 95, "Corrosion (mm/y)": 115, "Wear (mm³)": 90,
-                            "Cost (Rs)": 80, "Corrosion score": 110, "Wear score": 85,
-                            "Cost score": 85, "Total": 60, "Data": 100, "Thickness": 105},
+                           {"Rank": 50, "Coating": 95, "Corrosion (mm/y)": 120, "Wear (mm³)": 90,
+                            "Cost (Rs)": 80, "Corrosion score": 115, "Wear score": 90,
+                            "Cost score": 90, "Total": 60, "Data": 100, "Thickness": 110},
                            height=8)
-        self.table.grid(row=0, column=0, sticky="ew")
+        self.table.grid(row=0, column=0, columnspan=4, sticky="ew")
 
         # --- charts ----------------------------------------------------------------
-        chart_card = Card(self, "Comparison charts",
-                          "Coatings suited to the selected substrate and environment. "
-                          "Hatched bars use illustrative data.")
+        chart_card = Card(self, "Comparison charts", code="R4",
+                          subtitle="Coatings suited to the selected substrate and environment. "
+                                   "Hover a bar for its value; hatched bars use illustrative data.")
         chart_card.grid(row=4, column=0, sticky="ew", padx=t.XL, pady=(t.M, 0))
         chart_card.body.grid_columnconfigure(0, weight=1)
         self.chart_switch = segmented(chart_card.body, list(CHARTS),
                                       command=lambda _v: self._draw_chart())
         self.chart_switch.set("Scores")
         self.chart_switch.grid(row=0, column=0, sticky="w", pady=(0, t.S))
-        self.chart = ChartView(chart_card.body, height=380)
-        self.chart.grid(row=1, column=0, sticky="ew")
+        self.chart = ChartView(chart_card.body, height=390)
+        self.chart.grid(row=1, column=0, columnspan=4, sticky="ew")
 
         # --- report -----------------------------------------------------------------
-        report = Card(self, "PDF report",
-                      "Selection, inputs, all calculation results, ranking, charts, "
-                      "recommendation, data sources and limitations.")
+        report = Card(self, "PDF report", code="R5",
+                      subtitle="Selection, inputs, all calculation results, ranking, charts, "
+                               "recommendation, data sources and limitations.")
         report.grid(row=5, column=0, sticky="ew", padx=t.XL, pady=(t.M, t.XL))
         actions = ctk.CTkFrame(report.body, fg_color="transparent")
         actions.grid(row=0, column=0, columnspan=3, sticky="w")
@@ -155,10 +163,18 @@ class ResultsPage(Page):
         self.settings_status.clear()
         app.engine = engine
 
-        if ranking.empty:
-            self.best_name.configure(text="No ranking")
-        else:
-            self.best_name.configure(text=f"★  {ranking.iloc[0]['Coating']}")
+        winner = None if ranking.empty else ranking.iloc[0]["Coating"]
+        self.best_name.configure(text=winner or "No ranking")
+        if self._tile_for != winner:
+            for widget in self.best_tile.winfo_children():
+                widget.destroy()
+            if winner:
+                coating = next(c for c in app.coatings if c.name == winner)
+                index = [c.name for c in app.coatings].index(winner) + 1
+                tile = CoatingTile(self.best_tile, coating, index, width=150, height=150)
+                tile.set_state(selected=True)
+                tile.pack()
+            self._tile_for = winner
         self.best_text.configure(text=engine.explanation())
         self.excluded_text.configure(
             text="Not ranked: " + "; ".join(f"{n} ({r})" for n, r in engine.excluded)
@@ -199,7 +215,8 @@ class ResultsPage(Page):
             r = analyzer.calculate()
             x, y = analyzer.cost_curve(coating.price.value)
             return charts.thickness_cost_chart(x, y, coating.name, r["thickness_um"],
-                                               r["mass_kg"] * coating.price.value, mode=mode)
+                                               r["mass_kg"] * coating.price.value, mode=mode,
+                                               category=coating.category)
         except InputError:
             return charts.thickness_cost_chart([0], [0], coating.name, mode=mode)
 
@@ -223,13 +240,20 @@ class ResultsPage(Page):
                 engine=self.app.engine, sources=self.app.db.sources_dataframe(),
                 measurements=self.app.db.measurements_dataframe(),
                 charts={name: self.chart_figure(name, mode="light") for name in CHARTS},
+                cross_section=self._cross_section_image(),
             ).generate(path)
-        except (OSError, PermissionError) as error:
+        except OSError as error:   # includes PermissionError (file open in a PDF viewer)
             self.report_status.show(f"Could not save the report: {error}", "error")
             return
         self._report_path = path
         self.report_status.show(f"Saved to {path}", "success")
         self.open_button.pack(side="left", padx=(t.S, 0))
+
+    def _cross_section_image(self):
+        coating = self.app.current_coating()
+        thickness, status = self.app.display_thickness(coating)
+        return graphics.cross_section(coating, thickness, self.app.current_substrate(),
+                                      self.app.selection["environment"], status, mode="light")
 
     def _open_report(self):
         if self._report_path and os.path.exists(self._report_path):
@@ -238,9 +262,9 @@ class ResultsPage(Page):
     # --- refresh ---------------------------------------------------------------------
     def refresh(self):
         sel = self.app.selection
-        self.header.winfo_children()[1].configure(
-            text=f"Ranking coatings for {sel['substrate']}  ·  {sel['environment']} "
-                 f"environment  ·  {sel['application']}")
+        self.header.subtitle.configure(
+            text=f"Ranking coatings for {sel['substrate']}   ·   {sel['environment']} "
+                 f"environment   ·   {sel['application']}")
         if self._weights_for != sel["application"]:
             self._weights_for = sel["application"]
             self._reset_weights()   # also runs the ranking
@@ -248,4 +272,4 @@ class ResultsPage(Page):
             self.run_ranking()
 
     def on_theme_change(self):
-        self._draw_chart()
+        self.run_ranking()

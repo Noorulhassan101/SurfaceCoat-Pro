@@ -1,12 +1,15 @@
 """
 Design tokens for the whole application (colors, fonts, spacing).
 
-The look follows Apple's Human Interface Guidelines: neutral backgrounds,
-white rounded cards, one blue accent, clear type hierarchy, spacing on an
-8-point grid, and matching light and dark modes.  San Francisco is only
-licensed for Apple platforms, so Windows' Segoe UI Variable is used instead.
+Visual language: a materials-engineering workbench.
+- Graphite and steel surfaces, like lab instruments and machined metal.
+- A molten-metal orange accent (the colour of steel at forging temperature).
+- Bahnschrift, Windows' DIN-style industrial typeface, for all text, and
+  Cascadia Mono for numeric readouts, like an instrument display.
+- Coatings are colour-coded by category, as in a periodic table:
+  metallic = steel blue, alloy = brass gold, ceramic = teal.
 
-Colors are (light, dark) pairs, which CustomTkinter switches automatically.
+Colors are (light, dark) pairs; CustomTkinter switches them automatically.
 """
 
 import tkinter.font as tkfont
@@ -14,66 +17,115 @@ from tkinter import ttk
 
 import customtkinter as ctk
 
-# --- colors ---------------------------------------------------------------------
-WINDOW = ("#F5F5F7", "#111113")       # page background
-SIDEBAR = ("#E8E8ED", "#18181A")
-CARD = ("#FFFFFF", "#1C1C1E")         # cards (also the chart surface)
-FIELD = ("#F2F2F7", "#2C2C2E")        # input fields, inactive segments
-SEPARATOR = ("#D2D2D7", "#38383A")
-TEXT = ("#1D1D1F", "#F5F5F7")
-TEXT_SECONDARY = ("#6E6E73", "#98989D")
-ACCENT = ("#007AFF", "#0A84FF")       # Apple system blue
-ACCENT_HOVER = ("#0062CC", "#409CFF")
-SELECTED_ROW = ("#E5F0FF", "#1F3A5F")
-SUCCESS = ("#248A3D", "#30D158")
-WARNING = ("#C93400", "#FF9F0A")
-ERROR = ("#D70015", "#FF453A")
+# --- surfaces -----------------------------------------------------------------------
+WINDOW = ("#E9ECEF", "#101214")
+CARD = ("#FFFFFF", "#181B1F")
+BORDER = ("#D5DAE0", "#2A2F36")
+FIELD = ("#F1F3F5", "#22262B")
+FIELD_BORDER = ("#C9CFD6", "#363C44")
+SELECTED_ROW = ("#FBE3D3", "#3A2617")
+STRIPE = ("#F6F7F9", "#1C1F24")
 
-# Chart colors (validated categorical palette, slots 1-3).
-CHART = {
-    "light": {"surface": "#FFFFFF", "text": "#1D1D1F", "muted": "#6E6E73",
-              "grid": "#E7E7E7", "axis": "#C2C2C2",
-              "series": ["#257DE0", "#F47230", "#00B894"]},
-    "dark": {"surface": "#1C1C1E", "text": "#F5F5F7", "muted": "#98989D",
-             "grid": "#303030", "axis": "#474747",
-             "series": ["#338CED", "#E76624", "#00A888"]},
+# Sidebar stays dark in both modes, like an instrument panel.
+SIDEBAR = ("#16191D", "#0A0B0D")
+SIDEBAR_TEXT = ("#C9CED4", "#C9CED4")
+SIDEBAR_MUTED = ("#7D858F", "#6B737C")
+SIDEBAR_HOVER = ("#232830", "#16191D")
+
+# --- text and accent ------------------------------------------------------------------
+TEXT = ("#14171A", "#E7E9EC")
+TEXT_SECONDARY = ("#5A626C", "#8D96A0")
+ACCENT = ("#C94F0A", "#FF7A1A")         # molten orange
+ACCENT_HOVER = ("#A9420A", "#FF9447")
+ON_ACCENT = ("#FFFFFF", "#111111")      # text on accent buttons (contrast >= 4.5)
+SUCCESS = ("#1E7A3A", "#3DD68C")
+WARNING = ("#A85A00", "#FFB547")
+ERROR = ("#C0262D", "#FF6B6B")
+
+# --- materials colour coding (validated for colour-blind readers) ---------------------
+CATEGORY = {
+    "Metallic": ("#257DE0", "#338CED"),
+    "Alloy": ("#F2A600", "#D28E05"),
+    "Ceramic": ("#00B894", "#00A888"),
+}
+CATEGORY_CODE = {"Metallic": "MET", "Alloy": "ALY", "Ceramic": "CER"}
+
+# Chemical symbols shown on the coating tiles.
+SYMBOLS = {
+    "Zinc": "Zn", "Nickel": "Ni", "Chromium": "Cr", "Zinc-Nickel": "Zn-Ni",
+    "Ni-Cr": "Ni-Cr", "Alumina": "Al\u2082O\u2083", "Zirconia": "ZrO\u2082",
+    "TiN": "TiN", "CrN": "CrN", "WC-Co": "WC-Co",
 }
 
-# --- spacing (8-point grid) ---------------------------------------------------------
+# Chart colours per mode.  "category" follows CATEGORY; "criteria" colours the
+# three optimization criteria (corrosion, wear, cost).
+CHART = {
+    "light": {"surface": "#FFFFFF", "text": "#14171A", "muted": "#5A626C",
+              "grid": "#E4E7EB", "axis": "#C2C8CF",
+              "category": {k: v[0] for k, v in CATEGORY.items()},
+              "criteria": ["#6A4CE2", "#EE7FAC", "#008A17"],
+              "accent": "#C94F0A"},
+    "dark": {"surface": "#181B1F", "text": "#E7E9EC", "muted": "#8D96A0",
+             "grid": "#2A2F36", "axis": "#474E57",
+             "category": {k: v[1] for k, v in CATEGORY.items()},
+             "criteria": ["#9887EF", "#E24D8B", "#0AAC23"],
+             "accent": "#FF7A1A"},
+}
+
+# --- spacing (8-point grid) -------------------------------------------------------------
 XS, S, M, L, XL = 4, 8, 16, 24, 32
-RADIUS = 12          # cards
-CONTROL_RADIUS = 8   # buttons, fields
+RADIUS = 6           # panels: slightly rounded, machined look
+CONTROL_RADIUS = 4
 CONTROL_HEIGHT = 32
-SIDEBAR_WIDTH = 220
+SIDEBAR_WIDTH = 232
 
-# --- fonts ------------------------------------------------------------------------
-_family_cache = {}
+# --- fonts ---------------------------------------------------------------------------
+UI_FAMILY = "Bahnschrift"
+UI_BOLD = "Bahnschrift SemiBold"
+UI_CONDENSED = "Bahnschrift SemiBold SemiConden"
+MONO_FAMILY = "Cascadia Mono"
+MONO_BOLD = "Cascadia Mono SemiBold"
+FONT_FILE = r"C:\Windows\Fonts\bahnschrift.ttf"   # used for drawn graphics
 
-
-def _family(preferred, fallback="Segoe UI"):
-    """Use the preferred font if installed, otherwise the fallback."""
-    if preferred not in _family_cache:
-        available = set(tkfont.families())
-        _family_cache[preferred] = preferred if preferred in available else fallback
-    return _family_cache[preferred]
-
-
-def font(size=13, weight="normal", display=False):
-    family = _family("Segoe UI Variable Display" if display else "Segoe UI Variable Text")
-    return ctk.CTkFont(family=family, size=size, weight=weight)
+_available = None
 
 
-# Type scale (points).
+def _family(name, fallback):
+    global _available
+    if _available is None:
+        _available = set(tkfont.families())
+    return name if name in _available else fallback
+
+
+def font(size=13, bold=False):
+    if bold:
+        family = _family(UI_BOLD, "Segoe UI")
+        # The fallback font has no separate bold family, so ask for bold weight.
+        weight = "normal" if family == UI_BOLD else "bold"
+        return ctk.CTkFont(family=family, size=size, weight=weight)
+    return ctk.CTkFont(family=_family(UI_FAMILY, "Segoe UI"), size=size)
+
+
+def mono(size=13, bold=False):
+    family = _family(MONO_BOLD if bold else MONO_FAMILY, "Consolas")
+    return ctk.CTkFont(family=family, size=size)
+
+
+def eyebrow():
+    """Small uppercase section label, e.g. '01  SELECTION'."""
+    return ctk.CTkFont(family=_family(UI_CONDENSED, "Segoe UI"), size=11)
+
+
 def large_title():
-    return font(28, "bold", display=True)
+    return font(30, bold=True)
 
 
 def title():
-    return font(20, "bold", display=True)
+    return font(20, bold=True)
 
 
 def headline():
-    return font(15, "bold")
+    return font(15, bold=True)
 
 
 def body():
@@ -90,25 +142,25 @@ def mode():
 
 
 def pick(pair):
-    """The color of a (light, dark) pair for the current mode."""
+    """The colour of a (light, dark) pair for the current mode."""
     return pair[1] if mode() == "dark" else pair[0]
 
 
 def style_tables(root):
-    """Style ttk.Treeview tables to match the current mode (call on mode change)."""
+    """Style ttk.Treeview tables like an engineering datasheet (call on mode change)."""
     style = ttk.Style(root)
     style.theme_use("clam")
-    family = _family("Segoe UI Variable Text")
-    style.configure("Apple.Treeview",
+    ui = _family(UI_FAMILY, "Segoe UI")
+    bold = _family(UI_CONDENSED, "Segoe UI")
+    style.configure("Data.Treeview",
                     background=pick(CARD), fieldbackground=pick(CARD),
-                    foreground=pick(TEXT), rowheight=30, borderwidth=0,
-                    relief="flat", font=(family, 10))
-    style.map("Apple.Treeview",
+                    foreground=pick(TEXT), rowheight=28, borderwidth=0,
+                    relief="flat", font=(ui, 10))
+    style.map("Data.Treeview",
               background=[("selected", pick(SELECTED_ROW))],
               foreground=[("selected", pick(TEXT))])
-    style.configure("Apple.Treeview.Heading",
-                    background=pick(CARD), foreground=pick(TEXT_SECONDARY),
-                    relief="flat", borderwidth=0, font=(family, 9, "bold"),
-                    padding=(6, 6))
-    style.map("Apple.Treeview.Heading", background=[("active", pick(FIELD))])
-    style.layout("Apple.Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
+    style.configure("Data.Treeview.Heading",
+                    background=pick(FIELD), foreground=pick(TEXT_SECONDARY),
+                    relief="flat", borderwidth=0, font=(bold, 9), padding=(6, 6))
+    style.map("Data.Treeview.Heading", background=[("active", pick(BORDER))])
+    style.layout("Data.Treeview", [("Treeview.treearea", {"sticky": "nswe"})])

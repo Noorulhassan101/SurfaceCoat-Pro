@@ -20,11 +20,11 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph,
 
 from core.optimization import CRITERIA, REFERENCE_DISTANCE_M, REFERENCE_LOAD_N
 
-ACCENT = colors.HexColor("#007AFF")
-TEXT = colors.HexColor("#1D1D1F")
-MUTED = colors.HexColor("#6E6E73")
-LINE = colors.HexColor("#D2D2D7")
-HEADER_BG = colors.HexColor("#F5F5F7")
+ACCENT = colors.HexColor("#C94F0A")      # molten orange, as in the app
+TEXT = colors.HexColor("#14171A")
+MUTED = colors.HexColor("#5A626C")
+LINE = colors.HexColor("#D5DAE0")
+HEADER_BG = colors.HexColor("#F1F3F5")
 
 LIMITATIONS = [
     "Illustrative values are typical figures for demonstration only. They are not "
@@ -47,7 +47,7 @@ LIMITATIONS = [
 
 class ReportGenerator:
     def __init__(self, *, selection, coating, substrate, analyses, engine,
-                 sources, measurements, charts):
+                 sources, measurements, charts, cross_section=None):
         """
         selection:    dict with substrate, coating, environment, application
         coating:      CoatingMaterial;  substrate: Substrate
@@ -56,6 +56,7 @@ class ReportGenerator:
         sources:      DataFrame from Database.sources_dataframe()
         measurements: DataFrame from Database.measurements_dataframe()
         charts:       {name: matplotlib Figure}
+        cross_section: PIL image of the coating cross-section (optional)
         """
         self.selection = selection
         self.coating = coating
@@ -65,6 +66,7 @@ class ReportGenerator:
         self.sources = sources
         self.measurements = measurements
         self.charts = charts
+        self.cross_section = cross_section
         self._styles()
 
     # --- styles -------------------------------------------------------------------
@@ -76,6 +78,8 @@ class ReportGenerator:
         self.s_h1 = ParagraphStyle("H1", parent=base["Heading2"], fontName="Helvetica-Bold",
                                    fontSize=14, textColor=TEXT, spaceBefore=6 * mm,
                                    spaceAfter=2 * mm)
+        self.s_eyebrow = ParagraphStyle("E", parent=base["BodyText"], fontName="Helvetica-Bold",
+                                        fontSize=8, textColor=ACCENT, spaceAfter=0)
         self.s_body = ParagraphStyle("B", parent=base["BodyText"], fontName="Helvetica",
                                      fontSize=9.5, leading=13, textColor=TEXT)
         self.s_muted = ParagraphStyle("M", parent=self.s_body, textColor=MUTED, fontSize=8.5,
@@ -115,7 +119,7 @@ class ReportGenerator:
             return story
         lines = analyzer.summary_lines()
         story.append(self._kv([line.split(": ", 1) for line in lines]))
-        return story
+        return [KeepTogether(story)]   # heading and table stay on the same page
 
     # --- sections -----------------------------------------------------------------
     def _selection(self):
@@ -127,6 +131,12 @@ class ReportGenerator:
             ("Application", s["application"]),
             ("Typical applications", c.applications),
         ])]
+        if self.cross_section is not None:
+            buf = BytesIO()
+            self.cross_section.save(buf, format="PNG")
+            buf.seek(0)
+            w, h = self.cross_section.size
+            story += [Spacer(1, 3 * mm), Image(buf, width=120 * mm, height=120 * mm * h / w)]
         rows = [["Property", "Value", "Unit", "Data", "Source / conditions"]]
         for name, prop in (("Density", c.density), ("Hardness", c.hardness),
                            ("Price", c.price), ("Wear coefficient", c.wear_coefficient)):
@@ -209,6 +219,7 @@ class ReportGenerator:
                                 title="SurfaceCoat Pro report", author="SurfaceCoat Pro")
         s = self.selection
         story = [
+            Paragraph("MATERIALS ENGINEERING SUITE  \u00b7  COATING SELECTION REPORT", self.s_eyebrow),
             Paragraph("SurfaceCoat Pro report", self.s_title),
             Paragraph(f"{s['coating']} on {s['substrate']}, {s['environment']} environment, "
                       f"{s['application']}. Generated {datetime.now():%d %B %Y, %H:%M}.",
@@ -240,6 +251,8 @@ def _num(value, digits=4):
 
 def _footer(canvas, doc):
     canvas.saveState()
+    canvas.setFillColor(ACCENT)
+    canvas.rect(0, A4[1] - 4 * mm, A4[0], 4 * mm, stroke=0, fill=1)   # accent strip
     canvas.setFont("Helvetica", 8)
     canvas.setFillColor(MUTED)
     canvas.drawString(20 * mm, 10 * mm, "SurfaceCoat Pro")

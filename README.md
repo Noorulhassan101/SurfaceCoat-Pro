@@ -9,7 +9,9 @@ Engineering).
 
 ## Features
 
-- **Dashboard** with navigation to every module, light and dark appearance.
+- **Dashboard**: microstructure banner, a coating library shown as
+  periodic-table-style tiles, a cross-section of the current coating system,
+  and the workflow as a process route. Light and dark appearance.
 - **Material database** (SQLite + pandas): Zinc, Nickel, Chromium, Zinc-Nickel,
   Ni-Cr, Alumina, Zirconia, TiN, CrN and WC-Co, each value stored with its unit,
   data label (published / illustrative / estimated / experimental), source and
@@ -28,8 +30,13 @@ Engineering).
   with missing or non-comparable data are excluded and the reason is shown.
 - **Your own measurements**: save corrosion and wear results as experimental
   data; they take priority over database values in the ranking.
-- **Charts** (Matplotlib): hardness, corrosion rate, wear performance,
-  thickness vs cost and optimization scores.
+- **Charts** (Matplotlib, embedded in the window): hardness, corrosion rate,
+  wear performance, thickness vs cost and optimization scores. Hover a bar to
+  read its exact value.
+- **Coating cross-section diagrams**: environment, coating layer (with its
+  thickness) and substrate microstructure, redrawn as the selection changes.
+- **Error handling**: invalid inputs show a message next to the form;
+  unexpected errors are logged to `surfacecoat.log` and the app keeps running.
 - **PDF report** (ReportLab) with all inputs, results, charts, ranking,
   recommendation, data sources and limitations.
 
@@ -72,6 +79,27 @@ pyinstaller SurfaceCoatPro.spec
 The program is written to `dist\SurfaceCoatPro\SurfaceCoatPro.exe`. Copy the
 whole `dist\SurfaceCoatPro` folder to share it. The packaged app stores its
 database in `%LOCALAPPDATA%\SurfaceCoatPro`.
+
+## Design
+
+The interface is designed to read as a materials-engineering tool:
+
+- **Microstructures**: the banner and the cross-sections show simulated
+  etched grain structures (Voronoi grains with dark boundaries), the way metals
+  look under an optical microscope. They are labelled "simulated".
+- **Coating tiles** in the style of the periodic table: chemical symbol,
+  index, family code (MET / ALY / CER), density and hardness.
+- **Family colour code** used everywhere (tiles, charts, cross-sections):
+  metallic = steel blue, alloy = brass gold, ceramic = teal. The palette was
+  checked for colour-blind readers; illustrative data is also hatched so it
+  never relies on colour alone.
+- **Molten-metal orange** accent, graphite surfaces, and Bahnschrift (Windows'
+  DIN-style industrial typeface) with Cascadia Mono for numeric readouts.
+- **Formula plates** show each governing equation with a legend of symbols
+  and units, as in an engineering handbook.
+
+All colours, fonts and spacing live in `gui/theme.py`; the drawings are in
+`gui/graphics.py`.
 
 ## Engineering methods
 
@@ -129,6 +157,43 @@ cited ones there (and change their label to `published`).
 - Wear coefficients depend strongly on the test conditions.
 - Cost covers coating material only.
 
+## Boundary-value testing
+
+`tests/test_calculations.py` checks that out-of-range input gives a clear
+message instead of a crash:
+
+| Input | Boundary case | Expected behaviour |
+|---|---|---|
+| Any number field | empty, text, `nan`, `inf` | "… is required / must be a number" |
+| Area, time, density, load, distance, hardness | 0 or negative | "… must be greater than zero" |
+| Final weight | greater than initial weight | "Final weight cannot be greater than initial weight" |
+| Final weight | equal to initial weight | corrosion rate = 0 |
+| Wear coefficient | ≥ 1 | "must be less than 1" |
+| Thickness | exactly at the range limits | accepted ("within the typical range") |
+| Thickness | just outside the range | warning, still calculated |
+| Thickness unit | not µm / mm | "Unknown thickness unit" |
+| Very large inputs (e.g. 1e308) | result overflows | "inputs are too large or too small" |
+| Weights | all zero | "At least one weight must be greater than zero" |
+| Measurement | unknown coating, no environment, negative value | rejected with a message |
+
+## Course brief compliance (CSC-214 MatEIS project)
+
+| Requirement from the brief | Where it is met |
+|---|---|
+| Desktop GUI in Python solving a materials-engineering problem | CustomTkinter app; surface engineering (coating selection) |
+| Formulas defined (weeks 1-2) | Engineering methods table above; `core/` |
+| numpy / pandas for data processing | `core/thickness.py`, `core/optimization.py`, `gui/graphics.py`, `database/database.py` |
+| Tkinter / CustomTkinter GUI (weeks 3-4) | `gui/` |
+| matplotlib charts embedded in the window | `visualization/charts.py`, `gui/widgets.py` (ChartView) |
+| UI connected to the calculation engine (weeks 5-6) | every calculator page calls the `core` classes |
+| sqlite3 storage of material properties / historical data | `database/database.py` (properties and user measurements) |
+| Boundary-value testing (weeks 7-8) | table above, `tests/` |
+| Materials science accuracy (30%) | unit-checked formulas, cited data, data labels, limitations |
+| OOP, libraries, error handling (25%) | class table below; `InputError`; global error handler and log |
+| UI/UX (15%) | consistent design system, sidebar navigation, inline validation |
+| README, installation, user guide, comments (10%) | this file, `docs/USER_GUIDE.md`, docstrings |
+| Presentation & demo, video (20%) | `docs/DEMO_SCRIPT.md` |
+
 ## Project structure
 
 ```text
@@ -138,8 +203,10 @@ gui/
   material_page.py          selection, coating details, prices, measurements
   analysis_page.py          thickness, corrosion, wear and cost calculators
   results_page.py           optimization, charts, PDF export
-  theme.py                  colors, fonts, spacing (Apple-style design)
-  widgets.py                cards, form rows, tables, embedded charts
+  theme.py                  colours, fonts, spacing (design tokens)
+  graphics.py               microstructure, cross-section, banner and logo drawings
+  widgets.py                panels, formula plates, readouts, coating tiles,
+                            tables, interactive embedded charts
 core/
   base.py                   Analyzer base class, input validation
   material.py               CoatingMaterial, Substrate, PropertyValue
@@ -155,6 +222,7 @@ visualization/charts.py     Matplotlib charts
 reports/report_generator.py ReportGenerator (PDF)
 tests/test_calculations.py  automated tests
 docs/USER_GUIDE.md          step-by-step user guide
+docs/DEMO_SCRIPT.md         live demo and video walkthrough script
 ```
 
 ## Object-oriented design

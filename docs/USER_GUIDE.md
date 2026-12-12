@@ -8,9 +8,18 @@ light, dark and the Windows setting.
 
 ## 2. Dashboard
 
-Shows the number of coatings, published values and your saved measurements,
-the current selection, and the three steps of the workflow. Press **Open** on
-a step to go to that page.
+- **Coating library**: one tile per coating, like a periodic-table cell
+  (index, chemical symbol, family, density ρ and hardness HV). The colour band
+  shows the family: blue metallic, gold alloy, teal ceramic. Click a tile to
+  select that coating. Dimmed tiles are not listed for the current substrate
+  and environment.
+- **Current coating system**: a cross-section of the selected system
+  (environment, coating layer with its thickness, substrate microstructure).
+  The microstructure is simulated and the drawing is not to scale.
+- **Database at a glance**: number of coatings, published and illustrative
+  values, and your saved measurements.
+- **Process route**: the three stages of the workflow. Press **Open** on a
+  stage to go to that page.
 
 ## 3. Materials: choose what to analyze
 
@@ -34,16 +43,19 @@ saved results; select one and press **Delete selected** to remove it.
 
 ## 4. Analysis: run the calculators
 
-Choose a calculator with the buttons at the top. Density, hardness, wear
-coefficient and price are filled in from the selected coating; you can change
-them. Press **Calculate**. If an input is missing or invalid, a red message
-explains what to fix.
+Choose a calculator with the buttons at the top. Each one shows its
+**governing equation** with a legend of the symbols and units. Density,
+hardness, wear coefficient and price are filled in from the selected coating;
+you can change them. Press **Calculate**. The main result appears as a large
+readout. If an input is missing or invalid, a red message explains what to fix.
 
 ### Thickness
 Enter the thickness, choose **µm** or **mm**, and the surface area in m².
 The result shows the thickness in both units, coating volume, material mass
 and whether the thickness is inside the typical range (green tick) or outside
-it (orange warning). The graph shows material cost across the thickness range.
+it (orange warning). The cross-section is redrawn at your thickness (the
+dimension line turns amber when it is outside the range), and the graph shows
+material cost across the thickness range.
 
 ### Corrosion (weight-loss method)
 Enter initial and final weight (g), exposed area (cm²), exposure time (hours)
@@ -84,7 +96,11 @@ score for each criterion, the total, the least reliable data label used, and
 whether the comparison thickness is inside the coating's typical range.
 
 **Comparison charts**: switch between Scores, Hardness, Corrosion, Wear and
-Thickness vs cost. Hatched bars use illustrative data.
+Thickness vs cost. Bars are coloured by coating family; hatched bars use
+illustrative data. Hover over a bar to see its exact value.
+
+If something unexpected goes wrong, a message tells you where the error log
+(`surfacecoat.log`) was saved, and the program keeps running.
 
 ## 6. Export the PDF report
 

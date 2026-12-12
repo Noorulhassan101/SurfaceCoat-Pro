@@ -104,6 +104,19 @@ def test_corrosion_invalid_inputs(args):
         CorrosionAnalyzer(*args).calculate()
 
 
+def test_overflowing_inputs_are_rejected_not_crashing():
+    with pytest.raises(InputError):
+        CorrosionAnalyzer(1e308, 0, 1e-300, 1e-10, 1e-10).calculate()
+    with pytest.raises(InputError):
+        CostCalculator(1e300, 1e300, "mm", 1e300, 1e300).calculate()
+
+
+def test_extreme_but_valid_inputs():
+    # Very small but physical values must still work.
+    r = CorrosionAnalyzer(1e-3, 9.99e-4, 1e-2, 1, 7.14).calculate()
+    assert r["corrosion_rate_mm_y"] > 0
+
+
 # --- wear ----------------------------------------------------------------------
 def test_archard_wear_volume():
     # V = 1e-4 x 10 N x 1000 m / (500 HV x 9.80665e6 Pa)
