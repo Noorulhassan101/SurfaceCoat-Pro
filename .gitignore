@@ -1,0 +1,22 @@
+# Handwritten note photos (kept local)
+*.jpeg
+*.jpg
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build output
+build/
+dist/
+*.spec
+
+# Local data and generated reports
+*.db
+*.sqlite3
+reports/output/
+
+# Tooling
+.claude/
