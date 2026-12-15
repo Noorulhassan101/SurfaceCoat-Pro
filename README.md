@@ -116,6 +116,24 @@ Run these two lines every time you want to start the app. The database
 (`database/surfacecoat.db`) is created automatically on the first run; delete
 it to reset all data to the defaults.
 
+### Working in VS Code
+
+Install the tools once (PowerShell):
+
+```powershell
+winget install -e --id Python.Python.3.13
+winget install -e --id Git.Git
+winget install -e --id Microsoft.VisualStudioCode
+code --install-extension ms-python.python
+```
+
+The Python extension also installs Pylance and the Python Debugger. Open the
+project folder in VS Code, run Step 3 above in the VS Code terminal
+(<kbd>Ctrl</kbd>+<kbd>`</kbd>), then press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> >
+**Python: Select Interpreter** and choose the `.venv` one. Open `main.py` and
+click **Run**. Section 14 of [the explainer PDF](docs/SurfaceCoat_Pro_Explained.pdf)
+has every step, every library and fixes for common problems.
+
 ### Troubleshooting
 
 | Problem | Fix |
