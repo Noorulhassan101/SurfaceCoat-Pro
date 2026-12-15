@@ -56,8 +56,7 @@ the easiest** and needs no programming tools.
 1. Open the **[latest release](https://github.com/Noorulhassan101/SurfaceCoat-Pro/releases/latest)**
    (also under **Releases** on the right side of the repository page) and
    download **`SurfaceCoatPro-v1.0-Windows.zip`** (about 51 MB) from the
-   **Assets** list. You must be signed in to GitHub with access to this
-   repository.
+   **Assets** list. No GitHub account is needed.
 2. Right-click the zip file and choose **Extract All…**, then **Extract**.
    Do not run the program from inside the zip.
 3. Open the extracted **`SurfaceCoatPro`** folder and double-click
@@ -87,8 +86,7 @@ Use this if you want to read or change the code.
 
 **Step 2: get the code**
 
-This repository is private, so you need to be invited as a collaborator.
-Then either:
+Either:
 
 - on the repository page click the green **Code** button > **Download ZIP**,
   and extract it; or
