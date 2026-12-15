@@ -9,7 +9,7 @@ Engineering).
 
 ![Dashboard](docs/images/dashboard.png)
 
-**Quick links:** [Download and run](#download-and-run) ·
+**Quick links:** [Download the app](https://github.com/Noorulhassan101/SurfaceCoat-Pro/releases/latest) · [Download and run](#download-and-run) ·
 [Troubleshooting](#troubleshooting) · [User guide](docs/USER_GUIDE.md) ·
 [How the code works (PDF)](docs/SurfaceCoat_Pro_Explained.pdf)
 
@@ -53,8 +53,11 @@ the easiest** and needs no programming tools.
 
 ### Option 1: ready-to-run program (no Python needed)
 
-1. Get the file **`SurfaceCoatPro-v1.0-Windows.zip`** (about 51 MB) from the
-   project team.
+1. Open the **[latest release](https://github.com/Noorulhassan101/SurfaceCoat-Pro/releases/latest)**
+   (also under **Releases** on the right side of the repository page) and
+   download **`SurfaceCoatPro-v1.0-Windows.zip`** (about 51 MB) from the
+   **Assets** list. You must be signed in to GitHub with access to this
+   repository.
 2. Right-click the zip file and choose **Extract All…**, then **Extract**.
    Do not run the program from inside the zip.
 3. Open the extracted **`SurfaceCoatPro`** folder and double-click
