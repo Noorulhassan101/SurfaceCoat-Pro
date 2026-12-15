@@ -7,6 +7,12 @@ thickness and estimated cost.
 Semester project for CSC-214 MATLAB and Python (B.Sc. Metallurgy & Materials
 Engineering).
 
+![Dashboard](docs/images/dashboard.png)
+
+**Quick links:** [Download and run](#download-and-run) ·
+[Troubleshooting](#troubleshooting) · [User guide](docs/USER_GUIDE.md) ·
+[How the code works (PDF)](docs/SurfaceCoat_Pro_Explained.pdf)
+
 ## Features
 
 - **Dashboard**: microstructure banner, a coating library shown as
@@ -40,25 +46,97 @@ Engineering).
 - **PDF report** (ReportLab) with all inputs, results, charts, ranking,
   recommendation, data sources and limitations.
 
-## Installation
+## Download and run
 
-Requires Windows 10/11 and Python 3.13.
+There are two ways to run SurfaceCoat Pro on Windows 10 or 11. **Option 1 is
+the easiest** and needs no programming tools.
+
+### Option 1: ready-to-run program (no Python needed)
+
+1. Get the file **`SurfaceCoatPro-v1.0-Windows.zip`** (about 51 MB) from the
+   project team.
+2. Right-click the zip file and choose **Extract All…**, then **Extract**.
+   Do not run the program from inside the zip.
+3. Open the extracted **`SurfaceCoatPro`** folder and double-click
+   **`SurfaceCoatPro.exe`**.
+4. If Windows shows **"Windows protected your PC"**, click **More info**, then
+   **Run anyway**. This message appears because the program is not signed by a
+   registered publisher; it only appears the first time.
+5. Wait a few seconds for the window to open. That's it.
+
+Keep the whole folder together: `SurfaceCoatPro.exe` needs the `_internal`
+folder next to it. To make a desktop shortcut, right-click
+`SurfaceCoatPro.exe` > **Show more options** > **Send to** > **Desktop
+(create shortcut)**.
+
+Your saved prices and measurements are stored in
+`%LOCALAPPDATA%\SurfaceCoatPro`. Delete that folder to reset everything.
+
+### Option 2: run from the source code
+
+Use this if you want to read or change the code.
+
+**Step 1: install Python 3.13**
+
+1. Download Python 3.13 from <https://www.python.org/downloads/windows/>.
+2. Run the installer and **tick "Add python.exe to PATH"** at the bottom of
+   the first screen, then click **Install Now**.
+
+**Step 2: get the code**
+
+This repository is private, so you need to be invited as a collaborator.
+Then either:
+
+- on the repository page click the green **Code** button > **Download ZIP**,
+  and extract it; or
+- with Git installed: `git clone https://github.com/Noorulhassan101/SurfaceCoat-Pro.git`
+
+**Step 3: install the libraries (once)**
+
+Open the project folder in File Explorer, click the address bar, type
+`powershell` and press Enter. In the window that opens, run:
 
 ```powershell
-cd "SurfaceCoat Pro"
 py -3.13 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Running
+This creates a private Python environment in `.venv` and downloads the
+libraries (a few minutes the first time).
+
+**Step 4: start the app**
 
 ```powershell
+.venv\Scripts\activate
 python main.py
 ```
 
-The database file (`database/surfacecoat.db`) is created and filled
-automatically on first run. Delete it to reset all data to the defaults.
+Run these two lines every time you want to start the app. The database
+(`database/surfacecoat.db`) is created automatically on the first run; delete
+it to reset all data to the defaults.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "Windows protected your PC" | Click **More info** > **Run anyway**. |
+| Antivirus deletes or blocks `SurfaceCoatPro.exe` | Programs packed with PyInstaller are sometimes flagged by mistake. Restore the file from the antivirus quarantine and allow it, or use Option 2. |
+| Nothing happens when I double-click | Make sure you extracted the zip first and kept the `_internal` folder next to the .exe. Wait 10-15 seconds on the first start. |
+| `py` or `python` is not recognized | Reinstall Python and tick **Add python.exe to PATH**, then open a new PowerShell window. |
+| `running scripts is disabled on this system` when activating | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, answer `Y`, then try again. |
+| `pip install` fails | Check your internet connection and run `python -m pip install --upgrade pip`, then repeat. |
+| The app shows an error message | Details are saved in `surfacecoat.log` (in `%LOCALAPPDATA%\SurfaceCoatPro` for the .exe, or the `database` folder when running from source). Send that file with a screenshot. |
+
+## Screenshots
+
+| Materials | Analysis |
+|---|---|
+| ![Materials](docs/images/materials.png) | ![Analysis](docs/images/analysis.png) |
+
+| Results | Charts (dark mode) |
+|---|---|
+| ![Results](docs/images/results.png) | ![Charts](docs/images/charts_dark.png) |
 
 ## Tests
 
@@ -223,6 +301,8 @@ reports/report_generator.py ReportGenerator (PDF)
 tests/test_calculations.py  automated tests
 docs/USER_GUIDE.md          step-by-step user guide
 docs/DEMO_SCRIPT.md         live demo and video walkthrough script
+docs/SurfaceCoat_Pro_Explained.pdf  the tools and code explained in simple words
+docs/images/                screenshots used in this README
 ```
 
 ## Object-oriented design
